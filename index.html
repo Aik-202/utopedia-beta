@@ -149,20 +149,21 @@ function thread(){return `
 </div>`;}
 
 /* ---------------- ADMIN ---------------- */
-function admin(){return `
-<div class="box">Web dashboard, desktop first. The admin signs in with an admin secret and their own name, so every action is recorded against who did it. These are the screens to design:</div>
-${[
-["Admin sign-in","Enter the admin secret and your name. Show the name in the top bar afterwards."],
-["Dashboard","A page of number tiles: users, posts, classified posts, comments, interactions, topics, approved connections, pending connections, waitlist. The pending tile links to Connection review."],
-["Connection review","A queue of proposed links between topics. For each: topic A to topic B, confidence, strength, type, status. Actions: Approve, Reject, Retire (with confirm). After an action, show who reviewed it and a warning when a topic has too many connections. Filter by status and topic."],
-["Add connection","A form to link two topics: pick source and target topic, optionally confidence, strength and type."],
-["Topics list","Table of all topics: name, hub, tier, status, aliases, post count, connections in and out. Filter by status and hub."],
-["Add topic","Form: hub, name, tier, aliases."],
-["Topic detail","One topic with edit (name, tier, status, hub), add alias, and two tabs: its posts and its connections (incoming and outgoing)."],
-["Merge topics","Choose a duplicate topic and the topic to merge it into. Strong warning that it can’t be undone, then a summary of what moved and what was dropped."],
-["Content","Table of posts: author, text, type, classified or not, date, comment count. Delete post with confirm."],
-["Users","Table of users: email, handle, display name, which experiment group they’re in, join date."]
-].map(s=>`<div class="item"><h3>${s[0]}</h3>${s[1]}</div>`).join("")}`;}
+function admin(){
+const A=[
+["Admin sign-in",["Name field","Password field (hidden)","Continue button","Error message if the password is wrong","After sign-in, show the name in the top bar"]],
+["Dashboard",["Number tiles: Users, Posts, Classified posts, Comments, Interactions, Topics, Approved connections, Pending connections, Waitlist","Tapping the Pending connections tile opens Connection review"]],
+["Connection review",["List of proposed links between topics","Each row: Topic A to Topic B, confidence, strength, type, status","Buttons on each row: Approve, Reject, Retire (each asks to confirm)","Filter by status and topic","After an action, show who reviewed it","Warning when a topic has too many connections"]],
+["Add connection",["Pick the source topic","Pick the target topic","Optional: confidence, strength, type","Save button"]],
+["Topics list",["Table: name, hub, tier, status, aliases, post count, connections in and out","Filter by status and hub","Add topic button","Tapping a row opens Topic detail"]],
+["Add topic",["Hub","Name","Tier","Aliases","Save button"]],
+["Topic detail",["Edit name, tier, status and hub","Add an alias","Tab: posts in this topic","Tab: connections (incoming and outgoing)","Merge topic button"]],
+["Merge topics",["Pick the duplicate topic","Pick the topic to merge it into","Warning that it can’t be undone","After merging, show what moved and what was dropped"]],
+["Content",["Table of posts: author, text, type, classified or not, date, comment count","Delete post button (asks to confirm)"]],
+["Users",["Table: email, handle, display name, experiment group, join date"]]
+];
+return `<div class="box">Web dashboard, desktop first. These are the screens to design.</div>`+A.map((s,i)=>`<div class="item"><h3><i>${i+1}</i>${s[0]}</h3><ul>${s[1].map(b=>`<li>${b}</li>`).join("")}</ul></div>`).join("");
+}
 
 /* ---------------- SOON ---------------- */
 function soon(){return `<div class="box">One reusable “Coming soon” screen. These all open it (or are visibly disabled). No design or backend work beyond that.</div>
