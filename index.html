@@ -58,8 +58,10 @@ const cards=a=>a.map((x,i)=>`<div class="item"><h3><i>${i+1}</i>${x[0]}</h3>${x[
 /* ---------------- UI/UX ---------------- */
 const UI=[
 ["Sign up & onboarding",[
-["Choose username screen","Design the screen that comes right after the code is verified.",["The username is the user’s unique ID (like @temi). Other people find and follow them by it, and it can’t be changed later, so say that on the screen.","Also collect a display name: the name shown on posts and profile. It doesn’t have to be unique and can be edited later.","Show “username taken” feedback as they type.","Backend cannot create an account without a username, so this screen is required.","Include create password here, because Login and Forgot password depend on it (confirm with the team).","Show this screen once, after the code is verified."]],
-["Reorder the Figma flow","The sign-up and onboarding screens in Figma are scattered. Put them in one clear order.",["Suggested order: Join, enter email, verify code, choose username, birthday, interests.","Only the order changes; the finished screens stay as they are."]]]],
+["Verify code screen","Design the screen where the user enters the 6-digit code sent to their email. Today there is a screen to request the code but none to enter it.",["Six boxes for the code","Resend code, with a short countdown","Change email link","Wrong code and expired code messages (use the shared error states)"]],
+["Set password screen","Design the screen where the user creates a password, right after the code is verified.",["Password field and confirm field","Show / hide password toggle","Rule shown as they type: 8 to 72 characters","Continue button"]],
+["Choose username screen","Design the screen that comes right after the code is verified.",["The username is the user’s unique ID (like @temi). Other people find and follow them by it, and it can’t be changed later, so say that on the screen.","Also collect a display name: the name shown on posts and profile. It doesn’t have to be unique and can be edited later.","Show “username taken” feedback as they type.","Backend cannot create an account without a username, so this screen is required.","Show this screen once, after the code is verified."]],
+["Reorder the Figma flow","The sign-up and onboarding screens in Figma are scattered. Put them in one clear order.",["Suggested order: Join, enter email, verify code, set password, choose username, birthday, interests.","Only the order changes; the finished screens stay as they are."]]]],
 ["Error states",[
 ["Error states","Design how errors look across Utopedia, so every screen uses the same pattern.",["Error state for form fields (e.g. wrong or expired code, taken username, wrong password).","A modal or message for general problems (e.g. no connection, something went wrong)."]]]],
 ["Login & password",[
@@ -83,7 +85,8 @@ function ui(){return `<div class="box">Each item is a screen to design. You don�
 /* ---------------- BACKEND ---------------- */
 const BE=[
 /* [area, route, what to change, status, needed for] */
-["Auth","Send and verify email code","Replace the single register call with: send a 6-digit code to the email, then verify it. Email only.","now","Sign-up screens: enter email, verify code"],
+["Auth","Send email code","Replace the single register call with: send a 6-digit code to the email. Email only.","now","Enter email screen"],
+["Auth","Verify email code","Check the 6-digit code the user enters. Wrong and expired codes return a clear error.","wait","Verify code screen"],
 ["Onboarding","Birthday","Store the birthday privately when the account is created. Reject users under the minimum age.","now","Birthday screen"],
 ["Onboarding","Interests","Add a list of topics for the picker, and a way to save the user’s picks (minimum 2). Use the picks to seed For You.","now","Interest selection screen"],
 ["Posts","Like / unlike","New: like and unlike a post. It must be remembered, so the heart stays filled next time.","now","Heart button on every post"],
@@ -96,7 +99,7 @@ const BE=[
 ["Feed","Recommended-post flag","Mark which 2 posts in each 10 are recommended (bridge) posts.","now","Feed interleaving; analytics"],
 ["Interactions","<code>POST /interactions/batch</code>","The app quietly reports what a user does (watched 80% of a video, spent 6 seconds on a post, liked it) in batches, so the feed learns what they like. Each event has the post, type, watch %, time on post, session and a unique key to stop duplicates. The server sets how much each type is worth. Ask the backend developer for the list of event types it accepts. The frontend sends these. Nothing for the backend to change; the frontend developer just needs the list of event types.","ok","Personalising For You; discovery analytics"],
 
-["Auth","Username, display name and password","Final step of sign-up (completes <code>POST /auth/register</code>). The username is the <code>handle</code>: the unique ID used in every user route, not editable afterwards. Display name is separate and not unique.","wait","Choose username screen"],
+["Auth","Username, display name and password","Final step of sign-up (completes <code>POST /auth/register</code>). The username is the <code>handle</code>: the unique ID used in every user route, not editable afterwards. Display name is separate and not unique.","wait","Set password and Choose username screens"],
 ["Auth","Username availability check","New: check that a username is free.","wait","“Username taken” message on Choose username screen"],
 ["Auth","Login, logout, refresh","Keep as they are. Confirm the fields once the screens exist.","wait","Login screen; Settings (Log out)"],
 ["Auth","Forgot and reset password","Keep. The link in the email must open the Reset password screen.","wait","Forgot and reset password screens"],
@@ -184,7 +187,7 @@ const ck=(id,t,n,pre)=>{const v=ST[id]!==undefined?ST[id]:!!pre;return `<label c
 const grp=(h,a)=>`<h2>${h}</h2><div class="item">${a.map(x=>ck(...x)).join("")}</div>`;
 function check(){
  const F=[["f1","Landing page redesign and waitlist","Shipped",1],
- ["f2","User registration","Email, verify code, choose username"],
+ ["f2","User registration","Email, verify code, set password, choose username"],
  ["f3","User authentication","Login, forgot password, reset password"],
  ["f4","User onboarding","Birthday and first-time experience"],
  ["f5","Interest selection","Pick at least 2 topics"],
@@ -202,7 +205,7 @@ function check(){
  ["r5","Admin dashboard screens designed","See Admin screens tab"],
  ["r6","Error states designed once and reused"],
  ["r7","Thread feed design guide delivered","Screens are on the Thread feed tab",1]];
- const U=[["u1","Choose username screen","Backend cannot create an account without a username"],["u2","Reorder the Figma sign-up flow"],["u3","Error states"],["u4","Login screen"],["u5","Forgot password and reset password screens"],["u6","Settings screen"],["u7","“Connected to” row and post card update"],["u8","Share sheet"],["u9","Comments sheet with nested replies"],["u10","Edit profile and other users’ profile"],["u11","Followers and following lists"],["u12","Thread feed screens","Thread tab, thread view with replies, reply bar"],["u13","Admin dashboard screens","11 screens"]];
+ const U=[["u0a","Verify code screen","Screen to enter the 6-digit code"],["u0b","Set password screen"],["u1","Choose username screen","Backend cannot create an account without a username"],["u2","Reorder the Figma sign-up flow"],["u3","Error states"],["u4","Login screen"],["u5","Forgot password and reset password screens"],["u6","Settings screen"],["u7","“Connected to” row and post card update"],["u8","Share sheet"],["u9","Comments sheet with nested replies"],["u10","Edit profile and other users’ profile"],["u11","Followers and following lists"],["u12","Thread feed screens","Thread tab, thread view with replies, reply bar"],["u13","Admin dashboard screens","11 screens"]];
  const bn=BE.filter(r=>r[3]==="now").map((r,i)=>["bn"+i,r[0]+": "+r[1],r[2]]);
  const bw=BE.filter(r=>r[3]==="wait").map((r,i)=>["bw"+i,r[0]+": "+r[1],r[2]]);
  return `<p class="sub">Ticks are saved on this device only.</p>`+grp("Beta features (from Trello)",F)+grp("Backend / engineering features",B)+grp("Agreed for beta",R)+grp("UI/UX: screens to build",U)+grp("Backend: start now (UI is done)",bn)+grp("Backend: wait for the UI screen",bw);
