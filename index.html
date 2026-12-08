@@ -39,7 +39,8 @@ tr:last-child td{border-bottom:0}
 .t-ui{background:var(--uib);color:var(--ui)}.t-soon{background:var(--sob);color:var(--so)}
 code{font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.ck:last-child{border-bottom:0}.ck input{margin-top:4px;accent-color:var(--brand);width:17px;height:17px;flex:none}.ck small{display:block;color:var(--mut)}.gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:14px}.gd img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}.gd figcaption{font-size:13px;color:var(--mut);margin-top:6px}.gd figure{margin:0}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.ck:last-child{border-bottom:0}.ck input{margin-top:4px;accent-color:var(--brand);width:17px;height:17px;flex:none}.ck small{display:block;color:var(--mut)}.ck{cursor:default}.ck input:disabled{opacity:1;cursor:default}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:14px}.gd img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}.gd figcaption{font-size:13px;color:var(--mut);margin-top:6px}.gd figure{margin:0}
 </style>
 </head>
 <body>
@@ -64,7 +65,6 @@ const UI=[
 ["Settings",[
 ["Settings screen","Design a Settings screen, opened from the gear icon on the profile.",["Beta has one option: Log out, with a confirmation."]]]],
 ["Feed & posts",[
-["For You post card","Update the card to match the final behaviour.",["Like and Save show active and inactive states.","Tapping the graph button opens the Thread feed (same as the “Connected to” row).","The “…” menu offers Delete on your own posts.","Author topic label (e.g. Neuroscience) stays under the name."]],
 ["Share sheet","Design a sheet that opens when the user taps Share.",["Copy link and share to other apps on the phone. Share count updates."]],
 ["Comments sheet","Design the screen that opens from the comment icon.",["List of comments, add a comment, delete your own.","Replies appear nested under a comment with “View replies” expand and collapse."]]]],
 ["Profile",[
@@ -174,7 +174,7 @@ function soon(){return `<div class="box">One reusable “Coming soon” screen. 
 
 
 let ST={};try{ST=JSON.parse(localStorage.getItem("ut-chk")||"{}")}catch(e){}
-const ck=(id,t,n,pre)=>{const v=ST[id]!==undefined?ST[id]:!!pre;return `<label class="ck"><input type="checkbox" data-c="${id}" ${v?"checked":""}><span>${t}${n?`<small>${n}</small>`:""}</span></label>`;};
+const ck=(id,t,n,pre,lock)=>{const v=!!pre||!!lock;return `<label class="ck"><input type="checkbox" data-c="${id}" ${v?"checked":""} disabled><span>${t}${n?`<small>${n}</small>`:""}</span></label>`;};
 const grp=(h,a)=>`<h2>${h}</h2><div class="item">${a.map(x=>ck(...x)).join("")}</div>`;
 function check(){
  const F=[["f1","Landing page redesign and waitlist","Shipped",1],
@@ -196,10 +196,15 @@ function check(){
  ["r5","Admin dashboard screens designed","See Admin screens tab"],
  ["r6","Error states designed once and reused"],
  ["r7","Thread feed design guide delivered","Screens are on the Thread feed tab",1]];
- const U=[["u0a","Verify code screen","Screen to enter the 6-digit code"],["u0b","Set password screen"],["u1","Choose username screen","Done. Must collect both username (handle) and display name",1],["u2","Reorder the Figma sign-up flow"],["u3","Error states","Form errors and connection lost",1],["u4","Login screen","",1],["u5","Forgot password screen","",1],["u5b","Reset password screen","",1],["u6","Settings screen"],["u7","Post card update","Like and save states, delete menu"],["u8","Share sheet"],["u9","Comments sheet with nested replies"],["u10","Edit profile and other users’ profile"],["u11","Followers and following lists"],["u12","Thread feed screens","Thread tab, thread view with replies, reply bar",1],["u13","Admin dashboard screens","11 screens"]];
+ const U=[["u0a","Verify code screen","Screen to enter the 6-digit code"],["u0b","Set password screen"],["u1","Choose username screen","Done. Must collect both username (handle) and display name",1],["u2","Reorder the Figma sign-up flow"],["u3","Error states","Form errors and connection lost",1],["u4","Login screen","",1],["u5","Forgot password screen","",1],["u5b","Reset password screen","",1],["u6","Settings screen"],["u7","Post card update","Like and save states, delete menu",1],["u8","Share sheet"],["u9","Comments sheet with nested replies"],["u10","Edit profile and other users’ profile"],["u11","Followers and following lists"],["u12","Thread feed screens","Thread tab, thread view with replies, reply bar",1],["u13","Admin dashboard screens","11 screens"]];
  const bn=BE.filter(r=>r[3]==="now").map((r,i)=>["bn"+i,r[0]+": "+r[1],r[2]]);
  const bw=BE.filter(r=>r[3]==="wait").map((r,i)=>["bw"+i,r[0]+": "+r[1],r[2]]);
- return `<p class="sub">Ticks are saved on this device only.</p>`+grp("Beta features (from Trello)",F)+grp("Backend / engineering features",B)+grp("Agreed for beta",R)+grp("UI/UX: screens to build",U)+grp("Backend: start now (UI is done)",bn)+grp("Backend: wait for the UI screen",bw);
+ const bo=BE.filter(r=>r[3]==="ok").map((r,i)=>["bo"+i,r[0]+": "+r[1],r[2],1,1]);
+ const G={ui:[["UI/UX: screens to build",U]],be:[["Backend: start now (UI is done)",bn],["Backend: wait for the UI screen",bw],["Backend: already matches (done, locked)",bo]],feat:[["Beta features (from Trello)",F],["Backend / engineering features",B],["Agreed for beta",R]]};
+ const cnt=k=>{const x=G[k].flatMap(g=>g[1]);return x.filter(i=>i[3]||i[4]).length+"/"+x.length;};
+ const TB=[["all","All"],["ui","UI/UX"],["be","Backend"],["feat","Beta features"]];
+ const order=cf==="all"?["ui","be","feat"]:[cf];
+ return `<div class="flt">${TB.map(t=>`<button data-cf="${t[0]}" class="${cf===t[0]?"on":""}">${t[1]}${t[0]==="all"?"":" ("+cnt(t[0])+" done)"}</button>`).join("")}</div><p class="sub">Checks are set by the project lead when progress is reported. They can’t be changed here.</p>`+order.map(k=>G[k].map(g=>grp(g[0],g[1])).join("")).join("");
 }
 const TABS=[["check","Beta checklist",check],["ui","UI/UX screens",ui],["backend","Backend reconciliation",backend],["thread","Thread feed",thread],["admin","Admin screens",admin]];
 const nav=document.getElementById("nav"),out=document.getElementById("out");
@@ -208,7 +213,7 @@ function render(){const c=cur();
  nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===c?"on":""}">${t[1]}</button>`).join("");
  out.innerHTML=TABS.find(t=>t[0]===c)[2]();}
 nav.onclick=e=>{const t=e.target.dataset.t;if(t)location.hash=t;};
-out.onclick=e=>{const f=e.target.dataset.f;if(f){bf=f;render();}};
+let cf="all";out.onclick=e=>{const f=e.target.dataset.f;if(f){bf=f;render();}const c=e.target.dataset.cf;if(c){cf=c;render();}};
 out.onchange=e=>{const c=e.target.dataset.c;if(c){ST[c]=e.target.checked;try{localStorage.setItem("ut-chk",JSON.stringify(ST))}catch(x){}}};
 window.addEventListener("hashchange",render);
 render();
